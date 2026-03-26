@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- 苹果Web App专属全屏适配代码 完全保留 -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="五行每日指南">
+    <!-- 苹果桌面图标 有效在线链接 复制即生效 -->
+    <link rel="apple-touch-icon" href="https://img.icons8.com/fluency/180/2e7dcd/fortune-telling.png">
+    <title>五行每日指南</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
+        }
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4eaf5 100%);
+            min-height: 100vh;
+            padding: 20px 15px;
+        }
+        .container {
+            max-width: 420px;
+            margin: 0 auto;
+            background: #fff;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            overflow: hidden;
+        }
+        .header {
+            background: linear-gradient(135deg, #2b5876 0%, #4e4376 100%);
+            color: #fff;
+            padding: 30px 20px;
+            text-align: center;
+        }
+        .header h1 {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        .header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        .form-box {
+            padding: 25px 20px;
+        }
+        .form-item {
+            margin-bottom: 20px;
+        }
+        .form-item label {
+            display: block;
+            font-size: 16px;
+            color: #333;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+        .form-item input, .form-item select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            background: #fafafa;
+            transition: all 0.3s;
+        }
+        .form-item input:focus, .form-item select:focus {
+            outline: none;
+            border-color: #4e4376;
+            background: #fff;
+        }
+        .calc-btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #2b5876 0%, #4e4376 100%);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-size: 17px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 15px;
+        }
+        .calc-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(78, 67, 118, 0.3);
+        }
+        .reset-btn {
+            width: 100%;
+            padding: 12px;
+            background: #f8fafc;
+            color: #666;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .reset-btn:hover {
+            background: #f1f5f9;
+        }
+        .result-box {
+            margin-top: 25px;
+            padding: 20px;
+            background: #f8fafc;
+            border-radius: 12px;
+            display: none;
+        }
+        .result-box.show {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .result-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #2b5876;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        .result-item {
+            margin-bottom: 12px;
+            padding: 10px 12px;
+            background: #fff;
+            border-radius: 8px;
+            border-left: 4px solid #4e4376;
+        }
+        .result-item .label {
+            font-size: 15px;
+            color: #666;
+            margin-bottom: 4px;
+        }
+        .result-item .content {
+            font-size: 16px;
+            color: #333;
+            font-weight: 500;
+        }
+        .good {
+            color: #059669;
+        }
+        .bad {
+            color: #dc2626;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>五行每日指南</h1>
+            <p>基于出生信息，测算任意日期五行宜忌</p>
+        </div>
+        <div class="form-box">
+            <div class="form-item">
+                <label>公历出生日期</label>
+                <input type="date" id="birthDate" required>
+            </div>
+            <div class="form-item">
+                <label>出生时辰</label>
+                <select id="birthTime" required>
+                    <option value="">请选择出生时辰</option>
+                    <option value="23">子时（23:00-01:00）</option>
+                    <option value="01">丑时（01:00-03:00）</option>
+                    <option value="03">寅时（03:00-05:00）</option>
+                    <option value="05">卯时（05:00-07:00）</option>
+                    <option value="07">辰时（07:00-09:00）</option>
+                    <option value="09">巳时（09:00-11:00）</option>
+                    <option value="11">午时（11:00-13:00）</option>
+                    <option value="13">未时（13:00-15:00）</option>
+                    <option value="15">申时（15:00-17:00）</option>
+                    <option value="17">酉时（17:00-19:00）</option>
+                    <option value="19">戌时（19:00-21:00）</option>
+                    <option value="21">亥时（21:00-23:00）</option>
+                </select>
+            </div>
+            <!-- 新增：任意查询日期选择器 默认今日 -->
+            <div class="form-item">
+                <label>查询日期</label>
+                <input type="date" id="queryDate" required>
+            </div>
+            <button class="calc-btn" onclick="calcWuxing()">开始测算</button>
+            <button class="reset-btn" onclick="resetBirthInfo()">重置出生信息</button>
+            <div class="result-box" id="resultBox">
+                <div class="result-title">五行测算结果</div>
+                <div class="result-item">
+                    <div class="label">查询日柱</div>
+                    <div class="content" id="dayGanZhi"></div>
+                </div>
+                <div class="result-item">
+                    <div class="label">你的日主五行</div>
+                    <div class="content" id="selfElement"></div>
+                </div>
+                <div class="result-item">
+                    <div class="label">当日宜穿</div>
+                    <div class="content good" id="goodColor"></div>
+                </div>
+                <div class="result-item">
+                    <div class="label">当日忌穿</div>
+                    <div class="content bad" id="badColor"></div>
+                </div>
+                <div class="result-item">
+                    <div class="label">当日推荐食用</div>
+                    <div class="content good" id="goodFood"></div>
+                </div>
+                <div class="result-item">
+                    <div class="label">当日宜忌</div>
+                    <div class="content" id="dailyYiJi"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 天干地支五行对应表 保留原有测算逻辑
+        const ganZhiMap = {
+            '甲': '木', '乙': '木',
+            '丙': '火', '丁': '火',
+            '戊': '土', '己': '土',
+            '庚': '金', '辛': '金',
+            '壬': '水', '癸': '水',
+            '子': '水', '丑': '土', '寅': '木', '卯': '木',
+            '辰': '土', '巳': '火', '午': '火', '未': '土',
+            '申': '金', '酉': '金', '戌': '土', '亥': '水'
+        };
+        // 五行生克关系：我生、生我、我克、克我
+        const elementRelation = {
+            '木': { '生': '火', '被生': '水', '克': '土', '被克': '金' },
+            '火': { '生': '土', '被生': '木', '克': '金', '被克': '水' },
+            '土': { '生': '金', '被生': '火', '克': '水', '被克': '木' },
+            '金': { '生': '水', '被生': '土', '克': '木', '被克': '火' },
+            '水': { '生': '木', '被生': '金', '克': '火', '被克': '土' }
+        };
+        // 五行对应颜色、食物、宜忌
+        const elementInfo = {
+            '木': {
+                'color': '绿色、青色、浅色系',
+                'food': '绿叶蔬菜、菌菇、酸性食物',
+                'yi': '宜规划、学习、社交、出行',
+                'ji': '忌冲动决策、大额投资'
+            },
+            '火': {
+                'color': '红色、紫色、暖色系',
+                'food': '辛辣食物、火锅、烧烤、羊肉',
+                'yi': '宜展示自我、签约、社交、创作',
+                'ji': '忌急躁争吵、熬夜上火'
+            },
+            '土': {
+                'color': '黄色、棕色、大地色系',
+                'food': '甜食、根茎类蔬菜、牛肉、土豆',
+                'yi': '宜置业、理财、稳定规划、养生',
+                'ji': '忌变动过多、拖延不决'
+            },
+            '金': {
+                'color': '白色、金色、银色、浅灰色',
+                'food': '辛辣食物、海鲜、鸡肉、坚果',
+                'yi': '宜清理、整理、决策、合作签约',
+                'ji': '忌口舌是非、过度较真'
+            },
+            '水': {
+                'color': '黑色、蓝色、深色系',
+                'food': '水产、咸味食物、黑豆、海带',
+                'yi': '宜思考、学习、规划、理财',
+                'ji': '忌冒险投机、过度熬夜'
+            }
+        };
+        // 天干地支列表
+        const tianGan = ['甲','乙','丙','丁','戊','己','庚','辛','壬','癸'];
+        const diZhi = ['子','丑','寅','卯','辰','巳','午','未','申','酉','戌','亥'];
+
+        // 日期格式化工具 转YYYY-MM-DD格式
+        function formatDate(date) {
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+
+        // 公历转干支（保留原有核心逻辑，兼容任意日期）
+        function getGanZhi(date) {
+            // 基准日期：1900年1月1日 甲子日
+            const baseDate = new Date(1900, 0, 1);
+            const diffDays = Math.floor((date - baseDate) / (1000 * 60 * 60 * 24));
+            // 计算天干地支
+            const ganIndex = (diffDays + 0) % 10;
+            const zhiIndex = (diffDays + 0) % 12;
+            return {
+                gan: tianGan[ganIndex >= 0 ? ganIndex : ganIndex + 10],
+                zhi: diZhi[zhiIndex >= 0 ? zhiIndex : zhiIndex + 12]
+            };
+        }
+
+        // 页面加载完成 自动读取本地存储的出生信息+设置默认查询日期为今日
+        document.addEventListener('DOMContentLoaded', function() {
+            // 读取本地存储的出生信息
+            const savedBirthDate = localStorage.getItem('wuxing_birthDate');
+            const savedBirthTime = localStorage.getItem('wuxing_birthTime');
+            if (savedBirthDate) {
+                document.getElementById('birthDate').value = savedBirthDate;
+            }
+            if (savedBirthTime) {
+                document.getElementById('birthTime').value = savedBirthTime;
+            }
+            // 设置查询日期默认值为今日
+            document.getElementById('queryDate').value = formatDate(new Date());
+        });
+
+        // 测算核心函数 优化支持任意日期
+        function calcWuxing() {
+            // 获取用户输入
+            const birthDate = document.getElementById('birthDate').value;
+            const birthTime = document.getElementById('birthTime').value;
+            const queryDate = document.getElementById('queryDate').value;
+            
+            if (!birthDate || !birthTime || !queryDate) {
+                alert('请填写完整的出生信息并选择查询日期！');
+                return;
+            }
+
+            // 保存出生信息到本地存储 永久有效
+            localStorage.setItem('wuxing_birthDate', birthDate);
+            localStorage.setItem('wuxing_birthTime', birthTime);
+
+            // 获取查询日期干支
+            const queryDateObj = new Date(queryDate);
+            const queryGanZhi = getGanZhi(queryDateObj);
+            const queryGan = queryGanZhi.gan;
+            const queryZhi = queryGanZhi.zhi;
+            const queryElement = ganZhiMap[queryGan];
+
+            // 获取出生日干支（取出生日天干作为日主）
+            const birthDateObj = new Date(birthDate);
+            const birthGanZhi = getGanZhi(birthDateObj);
+            const selfGan = birthGanZhi.gan;
+            const selfElement = ganZhiMap[selfGan];
+
+            // 计算喜忌五行：生我、同我为吉；克我为忌
+            const goodElement = elementRelation[selfElement].被生;
+            const sameElement = selfElement;
+            const badElement = elementRelation[selfElement].被克;
+
+            // 填充结果 修复原代码硬编码bug
+            document.getElementById('dayGanZhi').innerText = `${queryGan}${queryZhi}日，五行属${queryElement}`;
+            document.getElementById('selfElement').innerText = `${selfGan}${selfElement}，日主${selfElement}`;
+            document.getElementById('goodColor').innerText = elementInfo[goodElement].color + '、' + elementInfo[sameElement].color;
+            document.getElementById('badColor').innerText = elementInfo[badElement].color;
+            document.getElementById('goodFood').innerText = elementInfo[goodElement].food;
+            document.getElementById('dailyYiJi').innerText = elementInfo[goodElement].yi + '；' + elementInfo[badElement].ji;
+
+            // 显示结果 滚动到结果区域
+            document.getElementById('resultBox').classList.add('show');
+            document.getElementById('resultBox').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // 重置出生信息 清除本地存储
+        function resetBirthInfo() {
+            if (confirm('确定要重置出生信息吗？重置后将清除本地保存的内容')) {
+                localStorage.removeItem('wuxing_birthDate');
+                localStorage.removeItem('wuxing_birthTime');
+                document.getElementById('birthDate').value = '';
+                document.getElementById('birthTime').value = '';
+                document.getElementById('resultBox').classList.remove('show');
+            }
+        }
+    </script>
+</body>
+</html>
